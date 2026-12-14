@@ -1,0 +1,1 @@
+Drop official MCX Bhavcopy .csv or .xls files from https://www.mcxindia.com/market-data/bhavcopy here (Date Wise or Commodity Wise), then click Refresh or run RUN_MCX_DASHBOARD.bat.

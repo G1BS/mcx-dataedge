@@ -1,0 +1,5 @@
+Symbol,Strategy,Total,OOS,Win%,PF,MaxDD%,IS_Net,OOS_Net,Qualified,LiveDec14
+GOLDTEN,Range Thrust Continuation,22,10,80.0,4.99,5.28,22447.0,25248.0,True,WAIT
+CRUDEOILM,Range Thrust Continuation,23,8,62.5,3.01,10.83,3294.0,20972.0,True,WAIT
+SILVERMIC,Range Thrust Continuation,22,12,66.7,3.22,9.97,8143.0,68932.0,True,WAIT
+NATGASMINI,Smart Trend Pullback,26,11,54.5,2.23,38.91,-32429.0,13892.0,False,WAIT

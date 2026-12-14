@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCX DataEdge — Intelligent Adaptive Commodity Trading Partner</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail: 5 Clean Purpose-Built Views (Zero Dropdowns!) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DE</div>
+        <div>
+          <div class="brand-name">MCX DataEdge</div>
+          <div class="brand-tag">Intelligent Trading Partner</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button type="button" class="nav-item active" data-view="view-shortlist">
+          <span>✨ Smart Shortlist</span>
+          <span id="nav-shortlist-count" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="view-lab">
+          <span>🧬 Behaviour &amp; Lab</span>
+        </button>
+        <button type="button" class="nav-item" data-view="view-descriptive">
+          <span>📊 Descriptive Stats</span>
+        </button>
+        <button type="button" class="nav-item" data-view="view-portfolio">
+          <span>💼 Paper Trades</span>
+          <span id="nav-open-count" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="view-data">
+          <span>🗄️ Historical Data</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="data-pill">
+          <div class="dp-row"><span class="dp-lbl">MCX Close</span><span id="rail-end-date" class="dp-val">—</span></div>
+          <div class="dp-row"><span class="dp-lbl">History</span><span id="rail-days" class="dp-val">—</span></div>
+          <div class="dp-row"><span class="dp-lbl">Verified Rules</span><span id="rail-verified" class="dp-val">—</span></div>
+        </div>
+        <button id="btn-kill-switch" type="button" class="btn-kill">Emergency Stop</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div class="page-top">
+        <div>
+          <div class="page-title">MCX Intelligent Commodity Trading Partner</div>
+          <div class="page-sub">Profiles each commodity's statistical DNA → tests 4 data-driven strategies → shortlists only high-probability, low-drawdown trades</div>
+        </div>
+        <div class="top-badges">
+          <div class="stat-pill"><span class="lbl">MCX Close</span><strong id="top-date">—</strong></div>
+          <div class="stat-pill"><span class="lbl">Paper Balance</span><strong id="top-balance">—</strong></div>
+          <button id="btn-rescan-mcx" type="button" class="btn-primary" style="padding:7px 12px;font-size:12px">↻ Sync MCX CSVs</button>
+        </div>
+      </div>
+
+      <!-- Honest Data Source Banner + 1-Click Official MCX Bhavcopy CSV Upload -->
+      <div id="data-mode-bar" class="data-mode-bar">
+        <span id="data-mode-text">Checking data source...</span>
+        <button id="btn-top-upload" type="button" class="btn-primary" style="padding:5px 11px;font-size:12px">⬆ Upload Official MCX CSV(s)</button>
+      </div>
+
+      <div id="lock-alert" class="lock-alert"><span id="lock-alert-text">Safety Lock Active</span></div>
+
+      <!-- Global 1-Click Trading Slicers -->
+      <div class="slicer-bar" aria-label="Account & Direction Filters">
+        <div class="slicer-block">
+          <span class="slicer-label">1. Direction</span>
+          <div class="slicer-group">
+            <button id="sl-dir-buy" type="button" class="pill-btn">Buy Only</button>
+            <button id="sl-dir-sell" type="button" class="pill-btn">Sell Only</button>
+            <button id="sl-dir-both" type="button" class="pill-btn active">Buy &amp; Sell</button>
+          </div>
+        </div>
+
+        <div class="slicer-block">
+          <span class="slicer-label">2. Contract Size</span>
+          <div class="slicer-group">
+            <button id="sl-tier-small" type="button" class="pill-btn active">Beginner Micro/Mini</button>
+            <button id="sl-tier-all" type="button" class="pill-btn">All MCX</button>
+          </div>
+        </div>
+
+        <div class="slicer-block">
+          <span class="slicer-label">3. Paper Capital (₹)</span>
+          <div class="slicer-group">
+            <button id="sl-cap-100000" type="button" class="pill-btn active">₹1L</button>
+            <button id="sl-cap-250000" type="button" class="pill-btn">₹2.5L</button>
+            <button id="sl-cap-500000" type="button" class="pill-btn">₹5L</button>
+            <input id="input-cap-custom" type="number" class="cap-input" step="25000" min="25000" value="100000" title="Custom Capital in INR" />
+          </div>
+        </div>
+
+        <div class="slicer-block">
+          <span class="slicer-label">4. Max Risk / Trade</span>
+          <div class="slicer-group">
+            <button id="sl-risk-1" type="button" class="pill-btn">1.0%</button>
+            <button id="sl-risk-1_5" type="button" class="pill-btn">1.5%</button>
+            <button id="sl-risk-2" type="button" class="pill-btn active">2.0%</button>
+            <button id="sl-risk-2_5" type="button" class="pill-btn">2.5%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 1: SMART SHORTLIST (MASTER PAGE) ==================== -->
+      <section id="view-shortlist" class="view-panel active">
+        <!-- Intelligent Criteria Slicers (Adjust Win%, R:R, Max Drawdown in 1 Click!) -->
+        <div class="criteria-dock" aria-label="Strategy Acceptance Criteria">
+          <div class="slicer-block">
+            <span class="slicer-label">Min Win Probability</span>
+            <div class="slicer-group">
+              <button id="cr-wr-45" type="button" class="pill-btn">45%+</button>
+              <button id="cr-wr-50" type="button" class="pill-btn active">50%+</button>
+              <button id="cr-wr-55" type="button" class="pill-btn">55%+</button>
+              <button id="cr-wr-60" type="button" class="pill-btn">60%+</button>
+            </div>
+          </div>
+
+          <div class="slicer-block">
+            <span class="slicer-label">Min Reward : Risk</span>
+            <div class="slicer-group">
+              <button id="cr-rr-1_2" type="button" class="pill-btn">1 : 1.2</button>
+              <button id="cr-rr-1_4" type="button" class="pill-btn active">1 : 1.4</button>
+              <button id="cr-rr-1_7" type="button" class="pill-btn">1 : 1.7</button>
+              <button id="cr-rr-2" type="button" class="pill-btn">1 : 2.0</button>
+            </div>
+          </div>
+
+          <div class="slicer-block">
+            <span class="slicer-label">Max Drawdown Allowed</span>
+            <div class="slicer-group">
+              <button id="cr-dd-5" type="button" class="pill-btn">≤ 5%</button>
+              <button id="cr-dd-8" type="button" class="pill-btn">≤ 8%</button>
+              <button id="cr-dd-10" type="button" class="pill-btn active">≤ 10%</button>
+              <button id="cr-dd-15" type="button" class="pill-btn">≤ 15%</button>
+            </div>
+          </div>
+
+          <div class="slicer-block" style="margin-left:auto">
+            <span class="slicer-label">Auto-Enforced Extras</span>
+            <div class="muted" style="font-size:12px">PF ≥ 1.20 • Net Profit &gt; ₹0 After MCX Taxes • Unseen Test Survival</div>
+          </div>
+        </div>
+
+        <!-- Human Mentor Daily Briefing -->
+        <div id="mentor-brief" class="mentor-brief">
+          <div class="brief-head">
+            <div class="brief-avatar">AI</div>
+            <div>
+              <div id="brief-kicker" class="brief-kicker">YOUR TRADING PARTNER BRIEFING</div>
+              <div id="brief-title" class="brief-title">Analyzing Statistical DNA &amp; Running 4-Strategy Tournament...</div>
+              <div id="brief-body" class="brief-body">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="signal-layout">
+          <!-- Left: Shortlisted High-Probability Opportunities -->
+          <div id="shortlist-stack" class="rec-stack"></div>
+
+          <!-- Right: All Commodities DNA & Match Board + Instant Chart -->
+          <div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Commodity Behaviour &amp; Match Board</div>
+                  <div class="card-sub">Click any row to inspect its chart or open its 4-strategy tournament</div>
+                </div>
+              </div>
+              <div id="pulse-list" class="pulse-list"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <div>
+                  <div id="insp-title" class="card-title">—</div>
+                  <div id="insp-sub" class="card-sub">—</div>
+                </div>
+                <button id="btn-insp-open-lab" type="button" class="link-btn">Open 4-Strategy Lab →</button>
+              </div>
+              <div id="insp-why" class="why-box" style="margin-bottom:12px"></div>
+              <div class="chart-box" style="margin-bottom:12px">
+                <canvas id="chart-shortlist-fair"></canvas>
+              </div>
+              <details class="drawer">
+                <summary>View Strategy Acceptance Checklist (5 Criteria) <span>▾</span></summary>
+                <div id="insp-checks"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: BEHAVIOUR DNA & 4-STRATEGY TOURNAMENT LAB ==================== -->
+      <section id="view-lab" class="view-panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Step 2: Commodity Behaviour DNA &amp; 4-Strategy Tournament</div>
+              <div class="card-sub">Every commodity has a different statistical personality — we test 4 pure data-driven strategies on Past Train (65%) &amp; Unseen Test (35%) and keep ONLY the verified winner</div>
+            </div>
+            <div id="lab-tax-slicers" class="slicer-group">
+              <button id="lab-tax-on" type="button" class="pill-btn active">Real MCX Taxes ON</button>
+              <button id="lab-tax-off" type="button" class="pill-btn">Raw (No Tax)</button>
+            </div>
+          </div>
+          <div class="slicer-block">
+            <span class="slicer-label">Pick Commodity to Profile &amp; Benchmark</span>
+            <div id="lab-sym-slicers" class="slicer-group"></div>
+          </div>
+        </div>
+
+        <!-- Statistical Behaviour DNA Card -->
+        <div class="dna-hero">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+              <strong id="dna-title" style="font-size:17px">—</strong>
+              <span id="dna-badge" class="badge badge-info">—</span>
+            </div>
+            <div id="dna-desc" class="muted" style="font-size:13px;margin-bottom:8px">—</div>
+            <div style="font-size:12.5px"><strong>Natural Strategy Fit:</strong> <span id="dna-fit" class="pos">—</span></div>
+          </div>
+          <div class="dna-stats-mini">
+            <div class="dna-box"><div class="dk">5D Variance Ratio</div><div id="dna-vr" class="dv">—</div></div>
+            <div class="dna-box"><div class="dk">Annual Volatility</div><div id="dna-vol" class="dv">—</div></div>
+            <div class="dna-box"><div class="dk">Median 1-Day Swing</div><div id="dna-swing" class="dv">—</div></div>
+            <div class="dna-box"><div class="dk">Tail Fatness (Kurt)</div><div id="dna-kurt" class="dv">—</div></div>
+          </div>
+        </div>
+
+        <!-- 4-Strategy Tournament Leaderboard (Click any row to view its Equity Curve & Trade Log!) -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">4-Strategy Tournament Leaderboard (Click any strategy row to inspect its curve &amp; trades)</div>
+              <div class="card-sub">Automatically checks Win%, R:R, Profit Factor, Max Drawdown, Net Expectancy &amp; Worst Losing Streak after MCX taxes</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Strategy Archetype</th>
+                  <th class="num">Score</th>
+                  <th class="num">Win Prob</th>
+                  <th class="num">Realized R:R</th>
+                  <th class="num">Profit Factor</th>
+                  <th class="num">Max Drawdown</th>
+                  <th class="num">Worst Lose Streak</th>
+                  <th class="num">Unseen Net (1 Lot)</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="lab-tournament-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Selected Strategy Deep Proof: Equity Curve + Train vs Unseen Table -->
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head">
+              <div>
+                <div id="lab-eq-title" class="card-title">Equity Growth Curve (Past Train vs. Unseen Test)</div>
+                <div id="lab-eq-sub" class="card-sub">—</div>
+              </div>
+            </div>
+            <div class="chart-box tall"><canvas id="chart-lab-equity"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head">
+              <div class="card-title">Past Train (65%) vs. Unseen Test (35%)</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Metric</th><th class="num">Past Train</th><th class="num">Unseen Test</th></tr></thead>
+                <tbody id="lab-compare-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <div id="lab-trades-title" class="card-title">Historical Trade-by-Trade Proof</div>
+          </div>
+          <div class="table-wrap" style="max-height:330px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr><th>Dates</th><th>Period</th><th>Dir</th><th class="num">Entry</th><th class="num">Exit</th><th>How Closed</th><th class="num">Taxes + Slip</th><th class="num">Net P&amp;L</th></tr>
+              </thead>
+              <tbody id="lab-trades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: DESCRIPTIVE STATISTICS STUDIO (STEP 1) ==================== -->
+      <section id="view-descriptive" class="view-panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Step 1: Descriptive Statistics &amp; Outlier Explorer</div>
+              <div class="card-sub">Central tendency (Mean, Median), spread (Std Dev, Range, IQR), distribution shape &amp; shock outliers</div>
+            </div>
+            <span id="ds-fit-badge" class="badge badge-info">—</span>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+            <div class="slicer-block">
+              <span class="slicer-label">1. Commodity</span>
+              <div id="ds-sym-slicers" class="slicer-group"></div>
+            </div>
+            <div class="slicer-block">
+              <span class="slicer-label">2. Measure</span>
+              <div class="slicer-group">
+                <button id="ds-m-return_pct" type="button" class="pill-btn active">Daily Returns (%)</button>
+                <button id="ds-m-daily_range" type="button" class="pill-btn">Daily Swing (High-Low ₹)</button>
+                <button id="ds-m-close_price" type="button" class="pill-btn">Closing Price (₹)</button>
+                <button id="ds-m-volume" type="button" class="pill-btn">Volume (Lots)</button>
+              </div>
+            </div>
+            <div class="slicer-block">
+              <span class="slicer-label">3. Time Window</span>
+              <div class="slicer-group">
+                <button id="ds-w-30" type="button" class="pill-btn">30D</button>
+                <button id="ds-w-90" type="button" class="pill-btn">90D</button>
+                <button id="ds-w-252" type="button" class="pill-btn">1 Year</button>
+                <button id="ds-w-0" type="button" class="pill-btn active">All Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ds-insights" class="mentor-insight-grid"></div>
+
+        <div class="stats-pill-grid">
+          <div class="stat-mini"><div class="sm-k">Mean (Average)</div><div id="ds-mean" class="sm-v">—</div><div id="ds-mean-sub" class="sm-sub">—</div></div>
+          <div class="stat-mini"><div class="sm-k">Median (Middle)</div><div id="ds-median" class="sm-v pos">—</div><div id="ds-median-sub" class="sm-sub">50th pct</div></div>
+          <div class="stat-mini"><div class="sm-k">Std Deviation (1σ)</div><div id="ds-std" class="sm-v warn-txt">—</div><div id="ds-std-sub" class="sm-sub">—</div></div>
+          <div class="stat-mini"><div class="sm-k">Full Range</div><div id="ds-range" class="sm-v">—</div><div id="ds-range-sub" class="sm-sub">Max − Min</div></div>
+          <div class="stat-mini"><div class="sm-k">Minimum</div><div id="ds-min" class="sm-v neg">—</div><div id="ds-min-date" class="sm-sub">—</div></div>
+          <div class="stat-mini"><div class="sm-k">Maximum</div><div id="ds-max" class="sm-v pos">—</div><div id="ds-max-date" class="sm-sub">—</div></div>
+          <div class="stat-mini"><div class="sm-k">IQR (Middle 50%)</div><div id="ds-iqr" class="sm-v">—</div><div id="ds-iqr-sub" class="sm-sub">—</div></div>
+          <div class="stat-mini"><div class="sm-k">Outliers Found</div><div id="ds-outliers-cnt" class="sm-v neg">—</div><div id="ds-outliers-sub" class="sm-sub">—</div></div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><div id="ds-hist-title" class="card-title">Distribution Histogram vs. Bell Curve</div></div>
+            <div class="chart-box"><canvas id="chart-ds-hist"></canvas></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><div id="ds-time-title" class="card-title">Outlier Shock Timeline</div></div>
+            <div class="chart-box"><canvas id="chart-ds-timeline"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><div id="ds-box-title" class="card-title">Box-and-Whisker Plot (Central 50%, Median &amp; Outliers)</div></div>
+          <div class="chart-box box-plot-h"><canvas id="chart-ds-box"></canvas></div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><div class="card-title">Complete Statistical Summary</div></div>
+            <div class="table-wrap"><table><thead><tr><th>Statistic</th><th class="num">Value</th><th>Plain-English Meaning</th></tr></thead><tbody id="ds-summary-tbody"></tbody></table></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><div class="card-title">Detected Outlier Days</div></div>
+            <div class="table-wrap" style="max-height:360px;overflow-y:auto"><table><thead><tr><th>Date</th><th class="num">Value</th><th class="num">Z-Score</th><th class="num">MCX Close</th><th>Flag</th></tr></thead><tbody id="ds-outliers-tbody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <div><div class="card-title">All MCX Commodities — ₹1L Risk &amp; Variability Comparison</div><div class="card-sub">Click any row to inspect above</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Commodity</th><th class="num">Median Close</th><th class="num">Mean Daily %</th><th class="num">Daily Std Dev</th><th class="num">Median 1-Day Swing (1 Lot)</th><th class="num">95th Pct Shock (1 Lot)</th><th class="num">Outliers</th><th>Capital Fit</th></tr></thead>
+              <tbody id="ds-compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: PAPER TRADES & SIMPLE RULES ==================== -->
+      <section id="view-portfolio" class="view-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">Paper Balance</div><div id="pf-equity" class="kpi-val">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Booked Net P&amp;L</div><div id="pf-realized" class="kpi-val">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Open P&amp;L</div><div id="pf-unrealized" class="kpi-val">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Discipline Score</div><div id="pf-discipline" class="kpi-val">100 / 100</div></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;flex-wrap:wrap;gap:6px">
+            <strong>Capital Safety Bar</strong>
+            <span id="pf-loss-lbl" class="muted">—</span>
+          </div>
+          <div class="meter"><div id="pf-loss-fill" class="meter-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Active Paper Trades (₹1,00,000 Practice Account)</div>
+              <div class="card-sub">Close each paper trade when Kite hits Target, Stop-Loss, or your exit price</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Exact Contract &amp; Strategy</th><th>Order</th><th class="num">Entry</th><th class="num">Stop-Loss</th><th class="num">Target</th><th>Record Outcome</th></tr></thead>
+              <tbody id="pf-open-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Completed Paper Trade Journal</div>
+            <div style="display:flex;gap:8px">
+              <button id="btn-export-journal" type="button" class="btn-primary">Export Journal CSV</button>
+              <button id="btn-reset-paper" type="button" class="btn-ghost">Reset Paper Account</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Contract &amp; Strategy</th><th class="num">Entry → Exit</th><th>Reason</th><th class="num">MCX Taxes</th><th class="num">Net P&amp;L</th><th>Review</th></tr></thead>
+              <tbody id="pf-closed-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">Simple Expiry Exit Calendar</div><div class="card-sub">Exit metals <strong>7 days before expiry</strong> and energy <strong>3 days before expiry</strong>.</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Exact Kite Contract</th><th>Lot Size</th><th>Expiry Date</th><th>Exit Rule</th><th>Last Safe Exit</th></tr></thead>
+              <tbody id="exit-rules-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="drawer">
+          <summary>Exact MCX Statutory Tax &amp; Brokerage Calculator (1-Click Slicer) <span>▾</span></summary>
+          <div style="margin:10px 0"><div id="cost-sym-slicers" class="slicer-group"></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Charge Component</th><th class="num">Amount (₹)</th></tr></thead><tbody id="cost-tbody"></tbody></table></div>
+        </details>
+      </section>
+
+      <!-- ==================== VIEW 5: OFFICIAL MCX HISTORICAL DATA VAULT ==================== -->
+      <section id="view-data" class="view-panel">
+        <div class="vault-banner">
+          <div>
+            <div class="card-title">Official Indian MCX Historical Data Vault</div>
+            <div id="vault-source" class="card-sub" style="margin-top:3px">—</div>
+            <div id="vault-range" class="mono" style="font-size:12px;color:var(--accent);margin-top:4px">—</div>
+            <div id="vault-files" style="margin-top:4px"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btn-upload-trigger" type="button" class="btn-primary">⬆ Upload Official MCX CSV(s)</button>
+            <button id="btn-dl-data" type="button">Download Combined CSV</button>
+            <input id="csv-file-input" type="file" accept=".csv" multiple style="display:none" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px">Plug In 100% Real Official MCX Data Anytime (Zero Code Needed)</div>
+          <div class="card-sub" style="line-height:1.65">
+            Download official <strong>Commodity Wise</strong> or <strong>Date Wise</strong> CSVs from <a href="https://www.mcxindia.com/market-data/bhavcopy" target="_blank" style="color:var(--accent);font-weight:700">mcxindia.com/market-data/bhavcopy</a> and click <strong>⬆ Upload Official MCX CSV(s)</strong> above — the Intelligent Strategy Tournament and Descriptive Stats automatically re-profile and re-rank everything on your real MCX history!
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <div class="slicer-label" style="margin-bottom:5px">Inspect Stored Records</div>
+          <div id="data-sym-slicers" class="slicer-group"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div id="raw-data-title" class="card-title">Stored MCX Records</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Expiry</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th><th class="num">Close</th><th class="num">Vol (Lots)</th><th class="num">OI (Lots)</th></tr></thead>
+              <tbody id="raw-data-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Guided Paper Trade Confirmation Modal -->
+  <div id="trade-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <strong id="modal-title" style="font-size:17px">Confirm Paper Trade</strong>
+        <button id="btn-modal-x" type="button" class="btn-ghost" style="padding:4px 9px">✕</button>
+      </div>
+      <div id="modal-s1" class="modal-step"></div>
+      <div id="modal-s2" class="modal-step"></div>
+      <div class="modal-step">
+        <div class="stag">3. Paper Trading Discipline Commitment</div>
+        <label style="display:flex;align-items:flex-start;gap:9px;margin-top:6px;cursor:pointer">
+          <input id="modal-chk" type="checkbox" style="margin-top:3px" />
+          <span>I verified the exact Futures ticker, accept the paper risk shown above, and will follow the stop-loss without averaging down.</span>
+        </label>
+      </div>
+      <button id="btn-modal-go" type="button" class="btn-primary" style="width:100%;padding:11px;margin-top:6px" disabled>Confirm Paper Trade</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="data/data_bundle.js"></script>
+  <script src="js/bhavcopy_parser.js"></script>
+  <script src="js/descriptive_stats.js"></script>
+  <script src="js/intelligent_engine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

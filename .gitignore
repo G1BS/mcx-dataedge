@@ -1,0 +1,9 @@
+# Never commit broker secrets or tokens to GitHub!
+broker_config.json
+.env
+*.key
+*.pem
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
